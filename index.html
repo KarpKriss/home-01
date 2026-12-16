@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dom • Studio 3D</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="electrical.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <i data-icon="home"></i
+        ><select id="studioChoice" aria-label="Wybór Studio">
+          <option value="home">Dom · Studio 3D</option>
+          <option value="electric">Electrical Studio</option>
+        </select>
+      </div>
+      <nav class="es seg" id="esModes" aria-label="Tryb Electrical Studio">
+        <button data-es-mode="edit"><i data-icon="pencil"></i>Edycja</button
+        ><button data-es-mode="preview"><i data-icon="eye"></i>Podgląd</button
+        ><button data-es-mode="simulation"><i data-icon="bolt"></i>Symulacja</button>
+      </nav>
+      <nav class="seg" id="homeFloors" aria-label="Kondygnacja">
+        <button data-mode="0" aria-pressed="true">Parter</button><button data-mode="1">Piętro</button
+        ><button data-mode="2">Cały dom</button
+        ><button data-mode="3" title="Kondygnacje rozsunięte w pionie">
+          <i data-icon="layers"></i>Rozsunięcie
+        </button>
+      </nav>
+      <div class="row">
+        <button id="project">Projekt</button
+        ><button id="help" title="Pomoc" aria-label="Pomoc"><i data-icon="help"></i></button
+        ><button id="screen" title="Pełny ekran" aria-label="Pełny ekran"><i data-icon="screen"></i></button>
+      </div>
+    </header>
+    <section class="es" id="esLeft">
+      <div class="line">
+        <h1>Narzędzia</h1>
+        <i data-icon="plug"></i>
+      </div>
+      <div class="tabs" id="esHistory">
+        <button id="esUndo"><i data-icon="reset"></i>Cofnij</button
+        ><button id="esRedo"><i data-icon="reset"></i>Ponów</button>
+      </div>
+      <label for="esRoom">Pomieszczenie</label
+      ><select id="esRoom"></select>
+      <h2>Katalog komponentów</h2>
+      <button id="browseTypes"><i data-icon="layers"></i>Biblioteka typów</button>
+      <div id="mountTools">
+        <button id="mountNew">＋ Dodaj komponent</button>
+        <select id="mountList" aria-label="Rozmieszczone komponenty"></select>
+      </div>
+      <div id="rtTools">
+        <h2>Trasy instalacji</h2>
+        <div class="mountGrid">
+          <button id="rtNew"><i data-icon="wire"></i>Przewód</button
+          ><button id="rtNewPath">＋ Korytarz</button>
+        </div>
+        <select id="rtList" aria-label="Zapisane trasy"></select>
+        <small id="rtTotals"></small>
+      </div>
+      <div id="esCategories"></div>
+      <div class="line">
+        <h2>Punkty</h2>
+        <small id="esCount"></small>
+      </div>
+      <label class="search"
+        ><i data-icon="search"></i
+        ><input id="esSearch" type="search" aria-label="Szukaj punktu" placeholder="Numer lub nazwa"
+      /></label>
+      <div id="esList"></div>
+    </section>
+    <div class="es" id="esBar">
+      <select id="esFloor" aria-label="Kondygnacja instalacji">
+        <option value="0">Parter</option>
+        <option value="1">Piętro</option>
+      </select>
+      <nav class="seg" aria-label="Widok instalacji">
+        <button data-es-view="iso"><i data-icon="cube"></i>3D</button
+        ><button data-es-view="plan"><i data-icon="plan"></i>Rzut</button
+        ><button data-es-view="wall"><i data-icon="wall"></i>Ściana</button>
+      </nav>
+      <select id="esWall" aria-label="Widok ściany"></select>
+    </div>
+    <section class="es" id="esRight">
+      <h1>Właściwości</h1>
+      <section id="rtEditor" hidden>
+        <div class="line">
+          <strong id="rtTitle"></strong><button id="rtClose" aria-label="Zamknij trasowanie">×</button>
+        </div>
+        <label id="rtNameRow">Nazwa korytarza<input id="rtName" maxlength="60" /></label>
+        <div id="rtCable">
+          <label>Typ z katalogu<select id="rtType"></select></label>
+          <div class="mountGrid">
+            <label>Żyły<input type="number" id="rtCores" min="1" step="1" /></label>
+            <label
+              >Przekrój · mm²<input type="number" id="rtSize" min="0" step="any" placeholder="Wpisz"
+            /></label>
+            <label>Obwód<input id="rtCircuit" maxlength="60" placeholder="ID obwodu" /></label>
+            <label>Zapas · m<input id="rtReserve" type="number" min="0" step="any" /></label>
+          </div>
+          <label>A · początek<select id="rtFrom"></select></label>
+          <label>B · koniec<select id="rtTo"></select></label>
+          <div id="rtSuggest">
+            <select id="rtVia" aria-label="Korytarz dla propozycji"></select>
+            <div class="mountGrid">
+              <button id="rtPropose">Zaproponuj trasę</button><button id="rtAppend">Dołącz korytarz</button>
+            </div>
+          </div>
+        </div>
+        <div id="rtReview" hidden>
+          <strong>Propozycja · bez zapisu</strong
+          ><small>Akceptacja zastąpi punkty szkicu. Aby utrwalić zmiany, wybierz „Zapisz trasę”.</small>
+          <div class="mountGrid">
+            <button id="rtAccept">Akceptuj</button><button id="rtReject">Odrzuć</button>
+          </div>
+        </div>
+        <div id="rtSummary" role="status"></div>
+        <div id="rtDrawing">
+          <label
+            >Prowadzenie<select id="rtStyle">
+              <option value="xzy">Poziom → pion</option>
+              <option value="yzx">Pion → poziom</option>
+              <option value="direct">Prosto w 3D</option>
+            </select></label
+          >
+          <label
+            >Powierzchnia<select id="rtSurface">
+              <option value="auto">Automatycznie</option>
+              <option value="wall">Ściana</option>
+
+              <option value="ceiling">Sufit / skos</option>
+            </select></label
+          >
+          <div class="mountGrid">
+            <button id="rtDraw">Rysuj na modelu</button><button id="rtBack">Cofnij punkt</button>
+          </div>
+          <small id="rtHelp"></small>
+          <select id="rtNodes" aria-label="Punkt trasy"></select>
+          <button id="rtInsert">＋ Wstaw przed wybranym</button>
+          <div id="rtValues">
+            <div class="rtCoords">
+              <label>X · mm<input type="number" step="any" id="rtX" /></label
+              ><label>Y · mm<input type="number" step="any" id="rtY" /></label
+              ><label>Z · mm<input type="number" step="any" id="rtZ" /></label>
+            </div>
+            <small id="rtFloor"></small>
+          </div>
+          <div class="mountGrid">
+            <button id="rtSet">Dodaj XYZ</button><button id="rtRemove">Usuń punkt</button>
+          </div>
+        </div>
+
+        <details>
+          <summary>Odcinki i kolizje</summary>
+          <div id="rtLengths"></div>
+        </details>
+        <small
+          >Analiza geometryczna. Wymaga osobnej oceny technicznej i sprawdzenia zgodności z normami.</small
+        >
+        <div id="rtActions" class="mountGrid">
+          <button id="rtSave">Zapisz trasę</button><button id="rtDelete">Usuń trasę</button>
+        </div>
+      </section>
+      <section id="mountEditor" hidden>
+        <div class="line">
+          <strong id="mountTitle"></strong><button id="mountClose" aria-label="Zamknij edytor">×</button>
+        </div>
+        <label>Komponent<select id="mountType"></select></label>
+        <label
+          >Powierzchnia<select id="mountKind">
+            <option value="wall">Ściana</option>
+            <option value="floor">Podłoga</option>
+            <option value="ceiling">Sufit / skos</option>
+          </select></label
+        >
+        <label>Pokój<select id="mountRoom"></select></label>
+        <div class="mountGrid">
+          <label>X · mm<input type="number" step="any" id="mountX" value="0" /></label>
+          <label>Z · mm<input type="number" step="any" id="mountZ" value="0" /></label>
+          <label>Wys. · mm<input type="number" step="any" id="mountY" value="1000" /></label>
+          <label
+            >Obrót · °<input type="number" step="any" id="mountAngle" value="0" min="-360" max="360"
+          /></label>
+        </div>
+        <label id="mountLockLabel">Stała wysokość<input type="checkbox" id="mountLock" /></label>
+        <div class="mountGrid">
+          <label>Siatka · mm<input type="number" min="0" step="any" id="mountStep" value="10" /></label
+          ><label>Punkty<input type="checkbox" id="mountSnap" checked /></label>
+        </div>
+        <small>0 wyłącza siatkę. Alt pomija przyciąganie. Wpisywane wartości są dokładne.</small>
+        <div id="mountFrame">
+          <label>Ramka<select id="mountAdd"></select></label>
+          <div id="mountParts"></div>
+        </div>
+        <div id="mountInfo" role="status"></div>
+        <div class="mountGrid">
+          <button id="mountSave">Umieść</button><button id="mountRotate">↻ 90°</button
+          ><button id="mountMove">Przesuń</button><button id="mountCopy">Kopiuj</button
+          ><button id="mountDelete">Usuń</button><button id="mountCancel">Anuluj</button>
+        </div>
+      </section>
+      <div id="esProperties"></div>
+      <div id="esNotes">
+        <label for="esNote">Notatka projektowa</label
+        ><textarea rows="2" maxlength="500" id="esNote" placeholder="Dodaj notatkę…"></textarea>
+      </div>
+      <h2>Warstwy widoku</h2>
+      <label class="line" for="esAlpha">Przezroczystość ścian<output id="esPercent">0%</output></label>
+      <input id="esAlpha" type="range" min="0" max="100" step="5" value="0" />
+      <label><i data-icon="sofa"></i>Meble<input type="checkbox" id="esFurniture" checked /></label>
+      <label><i data-icon="wire"></i>Przewody · schemat<input type="checkbox" id="esWires" checked /></label>
+      <label><i data-icon="wire"></i>Trasy fizyczne<input type="checkbox" id="rtVisible" checked /></label>
+      <label><i data-icon="plug"></i>Urządzenia<input type="checkbox" id="esDevices" checked /></label>
+      <label><i data-icon="bulb"></i>Oświetlenie<input type="checkbox" id="esLighting" checked /></label>
+      <p class="esLegend">
+        <span>┄┄</span> Powiązanie łącznika z lampą<br /><span>━━</span> Wybrany obwód<br />Strzałki pokazują
+        trasy fizyczne. Linia kropkowana oznacza korytarz.
+      </p>
+      <button id="esReturn"><i data-icon="home"></i>Wróć do domu</button>
+    </section>
+    <footer class="es" id="esStatus">
+      <button id="esCatalogToggle">Katalog</button><span id="esStats"></span
+      ><span id="esHint" role="status"></span><button id="esDetailsToggle">Właściwości</button>
+    </footer>
+    <main id="stage" aria-label="Interaktywny model domu">
+      <canvas id="fallback" hidden></canvas><canvas id="webgl"></canvas><canvas id="overlay"></canvas>
+      <div class="tag">
+        <span id="viewTag">PARTER · ±0,00 m</span><button hidden id="back">Wróć do 3D</button>
+      </div>
+      <div class="seg view">
+        <button id="iso" aria-pressed="true"><i data-icon="cube"></i>3D</button
+        ><button id="top"><i data-icon="plan"></i>Rzut</button>
+      </div>
+      <span id="notice" role="status" hidden></span>
+      <div class="tools row">
+        <button id="minus" aria-label="Oddal" title="Oddal"><i data-icon="minus"></i></button
+        ><span id="zoomText">100%</span
+        ><button id="plus" aria-label="Przybliż" title="Przybliż"><i data-icon="plus"></i></button>
+        <button id="reset" title="Przywróć widok" aria-label="Przywróć widok">
+          <i data-icon="reset"></i>
+        </button>
+        <b></b>
+        <button id="names" title="Nazwy pomieszczeń" aria-label="Nazwy pomieszczeń">
+          <i data-icon="tag"></i>
+        </button>
+        <button
+          id="points"
+          title="Pokaż punkty i klikaj je, aby przełączać obwody"
+          aria-label="Punkty świetlne"
+        >
+          <i data-icon="bulb"></i>
+        </button>
+      </div>
+      <small class="tip">Obrót myszą · Shift + przeciąganie przesuwa widok · Kółko zmienia skalę</small>
+    </main>
+    <aside>
+      <nav id="menu" aria-label="Narzędzia">
+        <button data-tab="lights" aria-pressed="true"><i data-icon="bulb"></i>Światło</button>
+        <button data-tab="model"><i data-icon="cube"></i>Model</button>
+        <button data-tab="interior"><i data-icon="sofa"></i>Wnętrza</button>
+        <button data-tab="electric"><i data-icon="plug"></i>Osprzęt</button>
+      </nav>
+      <section id="lights">
+        <h1>Oświetlenie</h1>
+        <div class="seg scenes">
+          <button data-sky="day"><i data-icon="sun"></i>Dzień</button
+          ><button data-sky="dusk" aria-pressed="true"><i data-icon="dusk"></i>Wieczór</button
+          ><button data-sky="night"><i data-icon="moon"></i>Noc</button>
+        </div>
+        <label class="line" for="level">Jasność lamp<output id="percent">100%</output></label>
+        <input id="level" type="range" min="0" max="180" value="100" />
+        <label><input id="lightFixtures" type="checkbox" />Pokaż oprawy w 3D</label>
+        <details>
+          <summary>Rzuty oświetlenia i sufity</summary>
+          <label><input id="lightLabels" type="checkbox" checked />Oznaczenia na rzucie</label>
+          <div class="tabs">
+            <button id="lightPlan0">Plan parteru</button><button id="lightPlan1">Plan piętra</button
+            ><button id="lightDoc0">Rysunek 07</button><button id="lightDoc1">Rysunek 08</button
+            ><button id="ceilingInspect">Sufit od spodu</button><button id="lightExit">Wróć do 3D</button>
+          </div>
+        </details>
+        <div class="line groupTitle">
+          <h2>Obwody</h2>
+          <span id="lightSummary" aria-live="polite"></span>
+        </div>
+        <div class="tabs">
+          <button id="lightAll">Włącz wszystkie</button><button id="lightNone">Wyłącz wszystkie</button>
+        </div>
+        <label class="search"
+          ><i data-icon="search"></i
+          ><input
+            id="filter"
+            type="search"
+            placeholder="Szukaj pokoju lub obwodu"
+            aria-label="Szukaj pokoju lub obwodu"
+        /></label>
+        <div id="lightGroups"></div>
+        <p>Światło poglądowe. Gwiazdka oznacza obwód do potwierdzenia.</p>
+      </section>
+      <section id="model" hidden>
+        <h1>Model domu</h1>
+        <label for="cut" class="line">Wysokość ścian<output id="hval">1,05 m</output></label>
+        <input id="cut" type="range" min=".15" max="2.7" step=".05" value="1.05" />
+        <div class="tabs"><button id="low">Przekrój</button><button id="full">Pełne ściany</button></div>
+        <h2>Widoczność</h2>
+        <label><input id="labels" type="checkbox" />Nazwy pomieszczeń</label>
+        <label><input id="furniture" type="checkbox" checked />Meble</label>
+        <label><input id="doors" type="checkbox" checked />Drzwi</label>
+        <label><input id="glass" type="checkbox" checked />Przeszklenia</label>
+        <label><input id="roof" type="checkbox" />Dach</label>
+        <label><input id="groundCeiling" type="checkbox" />Sufit parteru</label>
+        <label><input id="slopes" type="checkbox" />Skosy piętra</label>
+        <label><input id="flatCeiling" type="checkbox" />Płaski sufit piętra</label>
+        <label><input id="wallFinish" type="checkbox" checked />Wykończenie ścian</label>
+        <label><input id="floorFinish" type="checkbox" checked />Wykończenie posadzek</label>
+        <label><input id="skirting" type="checkbox" checked />Listwy przypodłogowe</label>
+        <label><input id="stairLED" type="checkbox" checked />Taśmy LED schodów</label>
+        <details>
+          <summary>Posadzki i materiały</summary>
+          <div class="tabs">
+            <button id="floor0">Parter</button><button id="floor1">Piętro</button
+            ><button id="plan0">Rysunek 05</button><button id="plan1">Rysunek 06</button>
+          </div>
+          <div id="floorLegend"></div>
+        </details>
+        <details>
+          <summary>Widoki ścian</summary>
+          <select id="wallView" aria-label="Wybierz ścianę"></select>
+          <div class="tabs">
+            <button id="wallFocus">Pokaż ścianę</button><button id="wallDoc">Rysunek</button>
+          </div>
+          <p id="wallStatus"></p>
+          <button id="wallExit">Wróć do domu</button>
+        </details>
+        <p>Obrys 8,35 × 8,00 m · poziomy 0 / +3,00 m</p>
+      </section>
+      <section id="interior" hidden>
+        <h1>Wnętrza</h1>
+        <h2>Zbliżenia</h2>
+        <div class="tabs" id="focus">
+          <button id="kitchenFocus">Kuchnia</button><button id="livingFocus">Strefa RTV</button
+          ><button id="entryFocus">Wiatrołap</button><button id="utilityFocus">Gospodarcze</button
+          ><button id="bathFocus">Łazienka na dole</button><button id="upperBath">Łazienka na górze</button
+          ><button id="upperSlopes">Skosy piętra</button><button id="officeFocus">Gabinet</button
+          ><button id="stairsFocus">Schowek</button><button id="bedFocus">Sypialnia</button
+          ><button id="closetFocus" class="wide">Garderoba</button
+          ><button id="closetWhite">Jasna zabudowa</button><button id="closetBlack">Czarna zabudowa</button>
+        </div>
+        <h2>Katalog mebli</h2>
+        <label><input id="fids" type="checkbox" />Identyfikatory mebli</label>
+        <label><input id="highlight" type="checkbox" checked />Wyróżnij wybrany mebel</label>
+        <label><input id="interiors" type="checkbox" />Ukryj fronty mebli</label>
+        <p id="selectedInfo">Wybierz mebel z listy, aby zobaczyć go w modelu.</p>
+        <div id="refPanel" hidden>
+          <img id="refImg" alt="Wizualizacja" />
+          <div id="refPages" class="tabs"></div>
+        </div>
+        <button id="clearSelection">Wyczyść wybór</button>
+        <div id="fidList"></div>
+      </section>
+      <section id="electric" hidden>
+        <h1>Osprzęt elektryczny</h1>
+        <button id="openElectrical"><i data-icon="bolt"></i>Otwórz Electrical Studio</button>
+        <label><input id="electricalVisible" type="checkbox" checked />Gniazda, łączniki i ramki</label
+        ><label><input id="electricalLabels" type="checkbox" checked />Identyfikatory na rzucie</label
+        ><label><input id="electricalFeeds" type="checkbox" />Odniesienia do zasilania LED</label>
+        <div class="tabs">
+          <button id="electrical0">Plan parteru</button><button id="electrical1">Plan piętra</button
+          ><button id="eref09">Rysunek 09</button><button id="eref10">Rysunek 10</button
+          ><button id="electricalExit" class="wide">Wróć do 3D</button>
+        </div>
+        <p id="electricalInfo">Wybierz ramkę z listy albo kliknij jej punkt na rzucie.</p>
+        <div id="pointNotes" hidden>
+          <label for="pointNote">Notatka projektowa</label
+          ><textarea id="pointNote" maxlength="500" rows="3"></textarea>
+        </div>
+        <p id="electricalSummary"></p>
+        <select id="electricalFilter" aria-label="Pomieszczenie"></select>
+        <div id="electricalList"></div>
+        <p>
+          Niebieski oznacza łącznik, jasny gniazdo, pomarańczowy przyłącze AGD/AC, szary nierozpoznane pole, a
+          X odniesienie LED.
+        </p>
+      </section>
+    </aside>
+    <dialog id="floorPlanDialog">
+      <div class="line">
+        <strong id="floorPlanTitle"></strong><button id="closeFloorPlan">Zamknij</button>
+      </div>
+      <img id="floorPlanImage" alt="Dokumentacja projektu" />
+    </dialog>
+    <dialog id="projectDialog">
+      <div class="line">
+        <h1>House Studio</h1>
+        <form method="dialog"><button>Zamknij</button></form>
+      </div>
+      <div class="tabs">
+        <button id="undo" disabled>Cofnij · Ctrl Z</button><button id="redo" disabled>Ponów · Ctrl Y</button>
+      </div>
+      <p>
+        Plik zapisuje ustawienia oświetlenia, warstwy, kondygnację, przekrój i notatki osprzętu. Wczytanie
+        zastępuje te dane i czyści historię.
+      </p>
+      <div class="tabs">
+        <button id="exportProject">Zapisz JSON</button><button id="pickProject">Wczytaj JSON</button>
+      </div>
+      <input id="importProject" type="file" accept=".json" hidden />
+      <p id="projectStatus" role="status"></p>
+    </dialog>
+    <dialog id="componentLibrary" aria-labelledby="libraryTitle">
+      <div class="line">
+        <h1 id="libraryTitle">Biblioteka komponentów</h1>
+        <form method="dialog"><button>Zamknij</button></form>
+      </div>
+      <div class="libColumns">
+        <div class="libBrowser">
+          <select id="typeCategory" aria-label="Kategoria komponentu"></select>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="typeSearch"
+              type="search"
+              placeholder="Nazwa, model lub ID"
+              aria-label="Szukaj typu lub instancji"
+          /></label>
+          <div id="typeRows"></div>
+        </div>
+        <div id="typeCard">
+          <div class="line">
+            <h2 id="typeTitle"></h2>
+            <small id="typeStatus"></small>
+          </div>
+          <button id="rtFromLibrary" hidden>Rysuj przewód</button
+          ><button id="mountFromType">＋ Umieść w modelu</button>
+          <p id="typeDesc"></p>
+          <select aria-label="Instancja w budynku" id="typeInstance"></select>
+          <div class="libVisual">
+            <div>
+              <canvas id="typePreview" width="640" height="320"></canvas
+              ><input
+                id="typeAngle"
+                type="range"
+                min="-180"
+                max="180"
+                value="35"
+                aria-label="Obrót modelu 3D"
+              />
+            </div>
+            <div>
+              <svg viewBox="0 0 24 24" aria-label="Symbol 2D"><path id="typeSymbol"></path></svg
+              ><small>Symbol 2D</small>
+            </div>
+          </div>
+          <div id="typeFacts"></div>
+          <div id="typeDemo">
+            <label>Stan demonstracyjny <output id="demoState"></output></label>
+            <div class="row" id="typeEvents"></div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="guide">
+      <div class="line">
+        <h1>Sterowanie</h1>
+        <form method="dialog"><button>Zamknij</button></form>
+      </div>
+      <p>
+        Przeciągnij, aby obrócić dom. Przytrzymaj Shift lub prawy przycisk myszy, by przesunąć widok. Na
+        ekranie dotykowym użyj dwóch palców do przesuwania i przybliżania.
+      </p>
+      <p>
+        Żarówka pod modelem pokazuje punkty świetlne. Kliknij punkt, by przełączyć jego obwód. W menu Światło
+        rozwiń pokój, aby wybrać pojedyncze obwody. Wybór pory dnia reguluje światło otoczenia.
+      </p>
+      <p>
+        Model poglądowy na podstawie rzutów i wizualizacji NORMY. Wymiary, osprzęt, skosy i okno dachowe
+        wymagają weryfikacji. Moc lamp i kąty świecenia są szacunkowe.
+      </p>
+      <p>
+        Electrical Studio otworzysz w menu przy ikonie domu. Wybierz punkt na modelu lub w katalogu. Ł oznacza
+        łącznik, G gniazdo, T sieć i TV, P przyłącze, a znak zapytania pole do ustalenia. W edycji możesz
+        zapisać notatkę. W symulacji użyj przycisków obwodów w panelu właściwości. Linie oznaczają powiązania,
+        a nie przebieg kabli.
+      </p>
+      <small id="engine"></small>
+    </dialog>
+    <script src="assets/model.js"></script>
+    <script src="vendor/three.js"></script>
+    <script src="assets/types.v1.js"></script>
+    <script src="assets/instances.v1.js"></script>
+    <script src="src/core/catalog.js"></script>
+    <script src="src/core/runtime.js"></script>
+    <script src="src/core/project.js"></script>
+    <script src="src/model.js"></script>
+    <script src="src/lighting.js"></script>
+    <script src="src/renderer.js"></script>
+    <script src="src/views.js"></script>
+    <script src="src/studios/building.js"></script>
+    <script src="src/studios/interior.js"></script>
+    <script src="src/studios/lights.js"></script>
+    <script src="src/studios/surfaces.js"></script>
+    <script src="src/studios/routing.js"></script>
+    <script src="src/studios/route-editor.js"></script>
+    <script src="src/studios/placement.js"></script>
+    <script src="src/studios/library.js"></script>
+    <script src="src/studios/workspace.js"></script>
+    <script src="src/studios/electrical.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
