@@ -284,6 +284,7 @@ function createCableRouting(core) {
         types.some((t) => t.id === c.typeId) &&
         Number.isSafeInteger(c.cores) &&
         c.cores > 0 &&
+        ((!('source' in c) && !('status' in c)) || core.installation.provenance(c)) &&
         Number.isFinite(c.sectionMm2) &&
         c.sectionMm2 > 0 &&
         Number.isFinite(c.reserveM) &&

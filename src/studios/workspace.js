@@ -26,6 +26,15 @@ function createElectricalWorkspace(core, signal, typeNames) {
     home = null,
     hits = [],
     down = null;
+  const board = createBoard(core, signal, {
+    edit: () => tool === 'edit',
+    view: () => view,
+    show: (floor) => {
+      routeEditor.close();
+      view = 'iso';
+      chooseFloor(floor);
+    },
+  });
   const routeEditor = createRouteEditor(core, signal, {
     active: () => active,
     edit: () => tool === 'edit',
@@ -33,6 +42,8 @@ function createElectricalWorkspace(core, signal, typeNames) {
     properties,
     closePlacement: () => placement.close(),
     markers: () => hits,
+    highlighted: (id) => board.highlighted(id),
+    focused: () => board.focused,
   });
   const placement = createPlacementEditor(core, signal, {
     routing: () => routeEditor.editing,
@@ -115,6 +126,7 @@ function createElectricalWorkspace(core, signal, typeNames) {
     chooseFloor(mode === 1 ? 1 : 0);
   }
   function close() {
+    board.close();
     library.close();
     routeEditor.close();
     placement.close();
@@ -203,6 +215,7 @@ function createElectricalWorkspace(core, signal, typeNames) {
     change();
   }
   function update() {
+    $('igOpen').hidden = tool !== 'edit';
     routeEditor.refresh();
     placement.refresh();
     const list = visiblePoints();
@@ -310,6 +323,7 @@ function createElectricalWorkspace(core, signal, typeNames) {
     oc.setTransform(dpr, 0, 0, dpr, 0, 0);
     oc.textAlign = 'center';
     oc.textBaseline = 'middle';
+    if (board.focused) oc.globalAlpha = 0.35;
     if (view !== 'wall') {
       const links = new Map();
       for (const p of list)
@@ -390,7 +404,9 @@ function createElectricalWorkspace(core, signal, typeNames) {
       }
     }
     placement.render(c);
+    oc.globalAlpha = 1;
     routeEditor.render(c);
+    board.render(c);
     oc.restore();
   }
   bind('studioChoice', 'change', () => {

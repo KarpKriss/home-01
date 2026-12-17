@@ -20,7 +20,9 @@ function createPlacementEditor(core, signal, context) {
     pointer = null,
     press = null,
     merge = null;
-  const connected = (id) => core.project.read('routing').cables.some((c) => c.from === id || c.to === id);
+  const assigned = (id) => core.project.read('installation').circuits.some((c) => c.members.includes(id));
+  const connected = (id) =>
+    assigned(id) || core.project.read('routing').cables.some((c) => c.from === id || c.to === id);
   const existing = () => items.find((a) => a.id === draft?.id);
   const visible = (p) =>
     p.floor === mode && (!wallId() || api.viewOf(api.surfaces.get(p.surfaceId), p, wallId()));
@@ -232,6 +234,10 @@ function createPlacementEditor(core, signal, context) {
       el('Info').textContent = 'Przyłącze przewodu musi pozostać na jego korytarzu.';
       return;
     }
+    if (assigned(draft.id) && JSON.stringify(existing().modules) !== JSON.stringify(draft.modules)) {
+      el('Info').textContent = 'Przed zmianą modułów usuń przypisanie w rozdzielnicy.';
+      return;
+    }
     core.edit({ placements });
     if (moving) open(existing());
   }
@@ -260,7 +266,7 @@ function createPlacementEditor(core, signal, context) {
   bind('Delete', () => {
     if (connected(draft.id)) {
       el('Info').textContent =
-        'Punkt jest końcem przewodu. Najpierw zmień jego przyłączenie lub usuń przewód.';
+        'Punkt jest używany. Najpierw usuń przypisanie w rozdzielnicy lub zmień trasę przewodu.';
       return;
     }
     const placements = items.filter((p) => p.id !== draft.id);

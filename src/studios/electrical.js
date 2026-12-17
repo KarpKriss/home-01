@@ -7,6 +7,15 @@ const electricalStudio = {
       validate: (value, core, project) =>
         core.routing.valid(value, project ? project.placements : core.project.read('placements')),
     },
+    installation: {
+      initial: house.installation.initial,
+      validate: (value, core, project) =>
+        core.installation.valid(
+          value,
+          project ? project.placements : core.project.read('placements'),
+          project ? project.routing : core.project.read('routing'),
+        ),
+    },
     notes: {
       initial: {},
       validate(value, core) {

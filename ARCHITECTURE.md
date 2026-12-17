@@ -115,3 +115,21 @@ Pole projektu `routing` ma własną wersję 1, tablicę `cables` i tablicę `cor
 - `collisions` sprawdza przecięcia skończonych odcinków osi przewodu z wnętrzem osiowych obwiedni wybranych brył budynku. Pomija samo dotknięcie powierzchni. Przy skosach, otworach i nietypowych kształtach możliwe są niedokładności. Analiza nie uwzględnia średnicy przewodu, promieni gięcia ani wymogów technicznych.
 
 Test integracyjny `node tests/routing.cjs` wymaga Chrome i Playwright.
+
+## Graf instalacji i rozdzielnica
+
+`src/studios/graph.js` udostępnia `HouseStudio.installation`. Metoda `build(installation, placements, routing)` zwraca rejestr wolnych i użytych komponentów, mapę zajętości DIN i osobne grafy obwodów. Przykład odczytu w konsoli aplikacji
+
+```js
+const project = HouseStudio.project.snapshot()
+const model = HouseStudio.installation.build(project.installation, project.placements, project.routing)
+```
+
+- Pole `installation` w JSON projektu v1 ma własną wersję 1, rozmiar rozdzielnicy i tablicę obwodów. Brak pola w starszym pliku oznacza pusty rejestr. Dane oświetlenia `circuits` i etykieta trasy `circuit` nadal funkcjonują osobno.
+- Obwód przechowuje identyfikator, nazwę, fazy, przypisane instancje, aparaty DIN, węzły rozgałęzień i jawne krawędzie. Każdy obwód ma własne logiczne źródło z wybranymi fazami oraz N i PE. Jedna instancja może należeć do jednego obwodu. Dodana ramka jest jednostką przypisania, z odrębnymi zaciskami poszczególnych modułów. Zmiana składu przypisanej ramki wymaga wcześniejszego usunięcia przypisania.
+- `vertices` zawiera urządzenia i zaciski. Klucz zacisku to para identyfikatora właściciela i etykiety, kodowana jako JSON. Własność zacisku nie przewodzi. `adjacency` jest nieskierowana i obejmuje wyłącznie przewodzące krawędzie `internal` i `core`. W obrębie jednego zacisku role żył muszą być spójne. `reached` opisuje osiągalność od wszystkich zacisków źródła. Nie uwzględnia stanu przełączników, prądów ani działania aparatu.
+- Żyły z fizycznym odniesieniem mają `cableId` i numer `core` od 1. Para jest unikalna w całym projekcie. Walidator sprawdza końce trasy oraz dostępność żyły. Zmiana przewodu nie może osierocić istniejącej krawędzi. Pozostałe żyły opisują wyłącznie połączenia logiczne.
+- Urządzenia DIN mają pozycję i szerokość w modułach, opis parametrów znamionowych, źródło oraz status `unverified`, `demo` lub `verified`. W nowych trasach pola `source` i `status` dotyczą liczby żył i przekroju. Starsze trasy bez tych pól traktowane są jako niezweryfikowane bez znanego źródła. Edycja danych technicznych cofa wcześniejsze potwierdzenie.
+- `src/studios/board.js` przelicza schemat SVG i wyróżnienia po zmianach projektu. Nie zapisuje widoku ani obliczonych grafów. Walidacja, historia i serializacja przebiegają przez `core.edit`.
+
+Testy jednostkowe uruchamia `node --test tests/graph.test.cjs`. Integrację edytora, schematu, zapisu i fizycznych tras sprawdzają `node tests/board.cjs` i `node tests/routing.cjs`.

@@ -798,3 +798,224 @@ body.design {
   color: var(--gold);
   margin-right: 5px;
 }
+
+#igOpen,
+#igHighlight {
+  width: 100%;
+  margin-top: 8px;
+}
+#igOpen,
+#igDialog .igPrimary {
+  color: var(--gold);
+  border-color: #765731;
+  background: #473825;
+}
+#igDialog {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  height: min(840px, 94dvh);
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid #48505a;
+  border-radius: 14px;
+}
+#igDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#igDialog .igTop,
+#igDialog .igBottom {
+  padding: 14px 18px;
+}
+#igDialog h1 {
+  font-size: 20px;
+  margin: 0;
+}
+#igDialog h2 {
+  font-size: 15px;
+  margin: 15px 0 9px;
+}
+#igDialog small,
+#igDialog p,
+#igDialog summary,
+#igWarnings {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+#igDialog small {
+  display: block;
+  margin: 7px 0;
+}
+#igDialog select,
+#igDialog input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #12161b;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px;
+  border: 1px solid #404750;
+  font: inherit;
+  font-size: 13px;
+  min-height: 36px;
+}
+#igDialog label {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  margin: 7px 0;
+}
+#igDialog label > * {
+  margin-top: 4px;
+}
+#igDialog button {
+  font-size: 12px;
+  padding: 7px 10px;
+  min-height: 34px;
+}
+#igDialog button:disabled {
+  opacity: 0.5;
+}
+#igDialog .igRow {
+  display: flex;
+  align-items: end;
+  gap: 7px;
+  margin: 8px 0;
+}
+#igDialog .igRow > * {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#igDialog #igMember,
+#igDialog #igBranch,
+#igDialog #igPhysical label:first-child {
+  flex: 2;
+}
+.igLayout {
+  display: grid;
+  grid-template-columns: minmax(330px, 40%) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border-block: 1px solid var(--line);
+}
+.igMain,
+.igSide {
+  overflow: auto;
+  padding: 0 18px 20px;
+  scrollbar-width: thin;
+}
+.igSide {
+  background: #15191e;
+  border-right: 1px solid var(--line);
+}
+.igMain > .line {
+  margin: 8px 0;
+}
+#igRails,
+#igSvg {
+  overflow: auto;
+  background: #101419;
+  border-radius: 9px;
+  padding: 9px;
+  scrollbar-width: thin;
+}
+.igRail {
+  display: grid;
+  gap: 3px;
+  margin: 5px 0;
+  background: linear-gradient(transparent 40%, #51575d 40% 60%, transparent 60%);
+}
+#igDialog .igRail button {
+  min-height: 43px;
+  overflow: hidden;
+  padding: 0 2px;
+  color: var(--dim);
+  background: #222830;
+  border: 1px dashed #46505d;
+}
+#igDialog .igRail .igOccupied {
+  border: 1px solid #798ba0;
+  color: var(--ink);
+  background: #384757;
+}
+#igDialog .igRail .igOccupied[aria-pressed='true'] {
+  color: var(--gold);
+  background: #463921;
+  border-color: #dfa956;
+}
+#igDialog .igItem,
+#igSummary {
+  white-space: pre-line;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.6;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.igItem span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#igSummary {
+  background: #272c32;
+  padding: 9px 12px;
+  border-radius: 7px;
+}
+#igMessage {
+  font-size: 13px;
+  color: var(--gold);
+}
+#igDialog .igBottom small {
+  margin: 0;
+}
+#igDialog details {
+  margin: 14px 0;
+}
+#igWarnings {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#igSvg svg {
+  width: auto;
+  height: auto;
+  display: block;
+  stroke: none;
+  fill: #e2e8ef;
+  font: 12px system-ui;
+}
+#igSvg path {
+  fill: none;
+}
+@media (max-width: 780px) {
+  .igLayout {
+    display: block;
+    overflow: auto;
+  }
+  .igMain,
+  .igSide {
+    overflow: visible;
+    padding: 0 12px 12px;
+  }
+  #igDialog .igTop {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #igDialog .igTop,
+  #igDialog .igBottom {
+    padding: 9px 12px;
+  }
+  #igDialog .igRow button {
+    padding: 5px;
+  }
+  #igDialog h1 {
+    font-size: 16px;
+  }
+}

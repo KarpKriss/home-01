@@ -69,3 +69,14 @@ Przed publiczną publikacją sprawdź, czy chcesz udostępnić cały układ domu
 Długość geometryczna obejmuje część korytarza między przyłączami. Zapas jest osobną wartością na przewód. Analiza geometryczna wymaga osobnego sprawdzenia technicznego i zgodności z normami.
 
 Starsze pliki bez tras nadal się otwierają. Pliki z przewodami poza korytarzem lub korytarzami niespełniającymi reguł są odrzucane przed zmianą projektu.
+
+### Rozdzielnica i obwody
+
+1. W **Electrical Studio → Edycja → Rozdzielnica i obwody** wpisz nazwę i wybierz fazę lub układ trójfazowy. Kliknij **Dodaj obwód**. Aby zmienić istniejący wpis, wybierz go z listy i użyj **Zmień**.
+2. Ustaw liczbę rzędów i miejsc DIN. Wybierz pole, typ aparatu, oznaczenie i szerokość. Wpisz parametry, ich źródło i status. Aby przenieść aparat, kliknij go, wskaż wolne pole i zapisz zmianę.
+3. Na karcie **Elementy** przypisz osprzęt, oprawy, urządzenia lub dodane punkty z modelu. Dodaj osobne węzły rozgałęzień w razie potrzeby.
+4. W **Połączeniach** określ zaciski A i B, rodzaj połączenia i rolę żyły. Możesz powiązać ją z konkretną żyłą przewodu między tymi punktami. Lista tras jest filtrowana według obu końców. Połączenia wewnętrzne wprowadza się jawnie.
+5. Otwórz **Schemat** oraz **Diagnostykę**. Wolny zacisk nie ma krawędzi. Element bez drogi do źródła nie ma żadnego zacisku osiągalnego od źródła swojego obwodu. Znak wykrzyknika i przerywany pierścień wskazują te elementy na modelu. **Pokaż w 3D** wyróżnia przypisane punkty i powiązane trasy na oglądanej kondygnacji. Zmień piętro, aby zobaczyć dalszą część obwodu.
+6. Zapisz plik w menu **Projekt**. Rozdzielnica, przypisania i połączenia korzystają ze wspólnej historii zmian.
+
+Katalog zawiera dane demonstracyjne. Liczba pól w edytorze jest ustawieniem widoku rozdzielnicy. Program nie dobiera aparatury ani przekrojów. Status weryfikacji jest deklaracją użytkownika. Diagnostyka dotyczy grafu i nie potwierdza prawidłowości elektrotechnicznej.

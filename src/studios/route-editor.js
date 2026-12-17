@@ -161,6 +161,12 @@ function createRouteEditor(core, signal, context) {
     }))
       el(key).value = draft[field] ?? '';
     for (const key of ['Style', 'Surface']) el(key).closest('label').hidden = !corridor;
+    if (!corridor) {
+      draft.source ??= item ? 'Starszy projekt · brak źródła' : 'Wpis użytkownika';
+      draft.status ??= 'unverified';
+      el('Source').value = draft.source;
+      el('Status').value = draft.status;
+    }
     track(!item);
     refresh();
     nodes();
@@ -231,6 +237,7 @@ function createRouteEditor(core, signal, context) {
       )
         reason = 'Uzupełnij przekrój, żyły i zapas.';
     }
+    if (!corridor && !core.installation.provenance(draft)) reason = 'Uzupełnij źródło danych przekroju.';
     el('Review').hidden = !proposal;
     el('Drawing').hidden = !!proposal;
     el('Cable').hidden = corridor || !!proposal;
@@ -355,12 +362,26 @@ function createRouteEditor(core, signal, context) {
   });
   bind('Back', () => erase(-1));
   bind('Remove', () => erase(selected));
-  for (const key of ['Name', 'Circuit', 'Reserve', 'Cores', 'Size', 'Style', 'Type', 'From', 'To']) {
+  for (const key of [
+    'Source',
+    'Status',
+    'Name',
+    'Circuit',
+    'Reserve',
+    'Cores',
+    'Size',
+    'Style',
+    'Type',
+    'From',
+    'To',
+  ]) {
     bind(
       key,
       () => {
         const field = { Size: 'sectionMm2', Type: 'typeId', Reserve: 'reserveM' }[key] || key.toLowerCase();
         draft[field] = el(key).type === 'number' ? el(key).valueAsNumber : el(key).value;
+        if (['Type', 'Size', 'Cores', 'Source'].includes(key) && draft.status === 'verified')
+          el('Status').value = draft.status = 'unverified';
         if (key === 'Type')
           el('Cores').value = draft.cores = api.defaults(core.catalog.types.get(draft.typeId));
         report();
@@ -395,6 +416,10 @@ function createRouteEditor(core, signal, context) {
       el('Summary').textContent = 'Sprawdź parametry, punkty i długość trasy.';
       return;
     }
+    if (!core.installation.valid(core.project.read('installation'), core.project.read('placements'), next)) {
+      el('Summary').textContent = 'Trasa ma przypisane żyły. Sprawdź połączenia w rozdzielnicy.';
+      return;
+    }
     close();
     core.edit({ routing: next });
   });
@@ -405,6 +430,10 @@ function createRouteEditor(core, signal, context) {
     }
     const key = corridor ? 'corridors' : 'cables';
     const next = { ...network, [key]: network[key].filter((c) => c.id !== draft.id) };
+    if (!core.installation.valid(core.project.read('installation'), core.project.read('placements'), next)) {
+      el('Summary').textContent = 'Trasa ma przypisane żyły. Sprawdź połączenia w rozdzielnicy.';
+      return;
+    }
     close();
     core.edit({ routing: next });
   });
@@ -579,10 +608,11 @@ function createRouteEditor(core, signal, context) {
     }
     function paint(item, g, active) {
       const channel = !item.typeId;
-      const color = g.error ? '#ff9c87' : active ? '#ffcd76' : channel ? '#83e3d5' : '#88dfff';
+      const highlighted = context.highlighted(item.id);
+      const color = g.error ? '#ff9c87' : active || highlighted ? '#ffcd76' : channel ? '#83e3d5' : '#88dfff';
       let longest = 0,
         label = null;
-      oc.globalAlpha = active || !draft ? 1 : 0.48;
+      oc.globalAlpha = active || highlighted ? 1 : context.focused() ? 0.28 : draft ? 0.48 : 1;
       for (const { a, b } of g.segments) {
         const part = api.clip(a, b, min, max);
         if (!part) continue;
@@ -603,7 +633,7 @@ function createRouteEditor(core, signal, context) {
         oc.lineWidth = channel ? 7 : 5;
         oc.stroke();
         oc.strokeStyle = color;
-        oc.lineWidth = channel ? 4 : 2.5;
+        oc.lineWidth = highlighted ? 5 : channel ? 4 : 2.5;
         oc.stroke();
         oc.setLineDash([]);
         if (!channel && d > 21) {

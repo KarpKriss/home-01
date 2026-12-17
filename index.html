@@ -44,6 +44,8 @@
         <button id="esUndo"><i data-icon="reset"></i>Cofnij</button
         ><button id="esRedo"><i data-icon="reset"></i>Ponów</button>
       </div>
+      <button id="igOpen"><i data-icon="layers"></i>Rozdzielnica i obwody</button>
+      <select id="igHighlight" aria-label="Podświetl obwód w modelu" hidden></select>
       <label for="esRoom">Pomieszczenie</label
       ><select id="esRoom"></select>
       <h2>Katalog komponentów</h2>
@@ -101,6 +103,17 @@
             <label>Obwód<input id="rtCircuit" maxlength="60" placeholder="ID obwodu" /></label>
             <label>Zapas · m<input id="rtReserve" type="number" min="0" step="any" /></label>
           </div>
+          <details>
+            <summary>Dane przekroju i żył</summary>
+            <label>Źródło<input id="rtSource" maxlength="240" /></label>
+            <label
+              >Weryfikacja<select id="rtStatus">
+                <option value="unverified">Niezweryfikowane</option>
+                <option value="demo">Demonstracyjne</option>
+                <option value="verified">Zweryfikowane przez użytkownika</option>
+              </select></label
+            >
+          </details>
           <label>A · początek<select id="rtFrom"></select></label>
           <label>B · koniec<select id="rtTo"></select></label>
           <div id="rtSuggest">
@@ -410,6 +423,148 @@
       <input id="importProject" type="file" accept=".json" hidden />
       <p id="projectStatus" role="status"></p>
     </dialog>
+    <dialog id="igDialog" aria-labelledby="igTitle">
+      <div class="line igTop">
+        <h1 id="igTitle">Rozdzielnica i obwody</h1>
+        <div class="row">
+          <button id="igUndo">Cofnij</button><button id="igRedo">Ponów</button>
+          <form method="dialog"><button>Zamknij</button></form>
+        </div>
+      </div>
+      <div class="igLayout">
+        <div class="igSide">
+          <h2>Rejestr obwodów</h2>
+          <select id="igCircuits" aria-label="Edytowany obwód"></select>
+          <div class="igRow">
+            <label>Nazwa obwodu<input id="igName" maxlength="60" placeholder="Nazwa" /></label
+            ><label
+              >Faza<select id="igPhase">
+                <option>L1</option>
+                <option>L2</option>
+                <option>L3</option>
+                <option value="3F">L1 + L2 + L3</option>
+              </select></label
+            >
+          </div>
+          <div class="igRow">
+            <button id="igCreate" class="igPrimary">Dodaj obwód</button><button id="igUpdate">Zmień</button
+            ><button id="igDrop">Usuń</button>
+          </div>
+          <h2>Szyny DIN</h2>
+          <div class="igRow">
+            <label>Rzędy<input type="number" id="igRows" min="1" max="24" /></label
+            ><label>Moduły / rząd<input type="number" id="igSlots" min="1" max="72" /></label
+            ><button id="igResize">Ustaw</button>
+          </div>
+          <div id="igRails"></div>
+          <small>Wybierz wolne pole lub aparat do edycji. Zmień rząd i pozycję, aby go przenieść.</small>
+          <div id="igProtection">
+            <h2 id="igHeading">Nowe zabezpieczenie</h2>
+            <div class="igRow">
+              <label>Typ<select id="igType"></select></label
+              ><label>Oznaczenie<input id="igDevice" maxlength="80" /></label>
+            </div>
+            <div class="igRow">
+              <label>Rząd<input id="igRow" type="number" min="1" /></label
+              ><label>Pozycja<input id="igSlot" type="number" min="1" /></label
+              ><label>Szer. DIN<input id="igWidth" type="number" min="1" /></label>
+            </div>
+            <label
+              >Parametry znamionowe<input id="igRating" maxlength="120" placeholder="Do uzupełnienia"
+            /></label>
+            <label
+              >Źródło danych<input id="igSource" maxlength="240" placeholder="Dokument lub wpis użytkownika"
+            /></label>
+            <label
+              >Weryfikacja parametrów<select id="igStatus">
+                <option value="unverified">Niezweryfikowane</option>
+                <option value="demo">Demonstracyjne</option>
+                <option value="verified">Zweryfikowane przez użytkownika</option>
+              </select></label
+            >
+            <div class="igRow">
+              <button id="igInstall" class="igPrimary">Dodaj aparat</button><button id="igReset">Nowy</button>
+            </div>
+          </div>
+        </div>
+        <div class="igMain">
+          <div class="line">
+            <h2 id="igActive">Obwód</h2>
+            <button id="igShow">Pokaż w 3D</button>
+          </div>
+          <p id="igIntro">
+            Wpisz nazwę i wybierz fazę, aby dodać pierwszy obwód. Każdy obwód ma osobne źródło logiczne.
+          </p>
+          <div id="igContent">
+            <div id="igSummary"></div>
+            <nav class="igRow" aria-label="Edytor obwodu">
+              <button data-ig="Members">Elementy</button><button data-ig="Links">Połączenia</button
+              ><button data-ig="Diagram">Schemat</button>
+            </nav>
+            <div id="igMembers">
+              <h2>Elementy modelu</h2>
+              <input
+                type="search"
+                id="igFilter"
+                aria-label="Filtr komponentów"
+                placeholder="Szukaj po nazwie, ID lub pomieszczeniu"
+              />
+              <div class="igRow">
+                <select id="igMember" aria-label="Wolny komponent"></select
+                ><button id="igAssign" class="igPrimary">Przypisz</button>
+              </div>
+              <div class="igRow">
+                <input
+                  id="igBranch"
+                  maxlength="80"
+                  placeholder="Nazwa rozgałęzienia"
+                  aria-label="Nazwa rozgałęzienia"
+                /><button id="igAddBranch">Dodaj węzeł</button>
+              </div>
+              <h2>Przypisane elementy</h2>
+              <div id="igDevices"></div>
+            </div>
+            <div id="igLinks" hidden>
+              <h2>Połączenie zacisków</h2>
+              <div class="igRow">
+                <label
+                  >Rodzaj<select id="igKind">
+                    <option value="core">Żyła</option>
+                    <option value="internal">Wewnętrzne</option>
+                  </select></label
+                ><label>Rola<select id="igRole"></select></label>
+              </div>
+              <label>Zacisk A<select id="igA"></select></label>
+              <label>Zacisk B<select id="igB"></select></label>
+              <div class="igRow" id="igPhysical">
+                <label>Trasa fizyczna<select id="igCable"></select></label
+                ><label>Nr żyły<input id="igCore" type="number" min="1" /></label>
+              </div>
+              <small id="igSpec"></small>
+              <button id="igConnect" class="igPrimary">＋ Połącz zaciski</button>
+              <h2>Połączenia obwodu</h2>
+              <div id="igEdges"></div>
+            </div>
+            <div id="igDiagram" hidden>
+              <h2>Schemat logiczny</h2>
+              <small
+                >Linia ciągła oznacza żyłę, przerywana połączenie wewnętrzne. Numery odpowiadają liście
+                połączeń.</small
+              >
+              <div id="igSvg"></div>
+            </div>
+            <details>
+              <summary id="igIssues"></summary>
+              <div id="igWarnings"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="igBottom">
+        <strong id="igMessage" role="status"></strong
+        ><small>Analiza połączeń nie potwierdza doboru urządzeń ani zgodności instalacji z normami.</small>
+      </div>
+    </dialog>
     <dialog id="componentLibrary" aria-labelledby="libraryTitle">
       <div class="line">
         <h1 id="libraryTitle">Biblioteka komponentów</h1>
@@ -503,6 +658,8 @@
     <script src="src/studios/lights.js"></script>
     <script src="src/studios/surfaces.js"></script>
     <script src="src/studios/routing.js"></script>
+    <script src="src/studios/graph.js"></script>
+    <script src="src/studios/board.js"></script>
     <script src="src/studios/route-editor.js"></script>
     <script src="src/studios/placement.js"></script>
     <script src="src/studios/library.js"></script>
